@@ -1,0 +1,65 @@
+cache:
+  key: $CI_COMMIT_REF_SLUG
+  paths:
+    - node_modules/
+
+stages:
+  - lint
+  - test
+  - build
+  - pages
+
+lint:
+  image: node:22-alpine
+  tags:
+    - docker
+  stage: lint
+  script:
+    - npm ci
+    - npm run lint
+
+typecheck:
+  image: node:22-alpine
+  tags:
+    - docker
+  stage: lint
+  script:
+    - npm ci
+    - npm run typecheck
+
+test:
+  image: node:22-alpine
+  tags:
+    - docker
+  stage: test
+  script:
+    - npm ci
+    - npm run test
+
+build:
+  image: node:22-alpine
+  tags:
+    - docker
+  stage: build
+  before_script:
+    - apk add --no-cache git
+  script:
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - dist
+    expire_in: 1 hour
+
+pages:
+  image: node:22-alpine
+  tags:
+    - docker
+  stage: pages
+  script:
+    - mv dist public
+  artifacts:
+    paths:
+      - public
+  only:
+    - tags
